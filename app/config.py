@@ -1,37 +1,38 @@
 
-import os
-import certifi
-from dotenv import load_dotenv
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Load environment variables from .env
-load_dotenv()
 
-# Automatic SSL certificate fix
-ssl_cert = os.environ.get("SSL_CERT_FILE")
-
-if not ssl_cert or not os.path.exists(ssl_cert):
-    os.environ["SSL_CERT_FILE"] = certifi.where()
+ROOT = Path(__file__).resolve().parent.parent
 
 
 class Settings(BaseSettings):
-    OPENAI_API_KEY: str = ""
-    PINECONE_API_KEY: str = ""
-    TAVILY_API_KEY: str = ""
 
-    PINECONE_INDEX: str = "medical-agent-vector-v2"
+    # OpenAI API
+    OPENAI_API_KEY: str = ""
     OPENAI_CHAT_MODEL: str = "gpt-4.1-mini"
     OPENAI_VISION_MODEL: str = "gpt-4.1-mini"
+
+    # Pinecone Vector Database
+    PINECONE_API_KEY: str = ""
+    PINECONE_INDEX: str = "medical-agent-vector-v2"
+
+    # Embedding Model
     OPENAI_EMBEDDING_MODEL: str = "text-embedding-3-small"
 
+    # Tavily Web Search
+    TAVILY_API_KEY: str = ""
+
+    # API Authentication
     API_TOKEN: str = ""
 
-    ALLOWED_ORIGINS: str = (
-        "http://localhost:8000,http://127.0.0.1:8000"
-    )
+    # CORS Configuration
+    ALLOWED_ORIGINS: str = "*"
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=ROOT / ".env",
+        env_file_encoding="utf-8",
         extra="ignore"
     )
 
